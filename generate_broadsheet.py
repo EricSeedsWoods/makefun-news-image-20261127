@@ -136,6 +136,20 @@ for i, (val, cap, sub, src, val_col) in enumerate(stats):
     f_val = get_font(SANS_BOLD, 15)
     draw.text((bx0 + 6, by0 + 4), val, font=f_val, fill=val_col)
 
+    # Vector Sparklines for S&P 500 (correction dip) and Brent Crude (weekly rebound)
+    if i == 1:  # S&P 500 dip
+        sp_x0, sp_y = bx1 - 38, by0 + 8
+        sp_pts = [(sp_x0, sp_y + 1), (sp_x0 + 7, sp_y + 3), (sp_x0 + 15, sp_y + 2), (sp_x0 + 23, sp_y + 9), (sp_x0 + 32, sp_y + 7)]
+        for pi in range(len(sp_pts) - 1):
+            draw.line([sp_pts[pi], sp_pts[pi+1]], fill=SIGNAL_RED, width=1)
+        draw.ellipse([(sp_pts[-1][0]-1, sp_pts[-1][1]-1), (sp_pts[-1][0]+1, sp_pts[-1][1]+1)], fill=SIGNAL_RED)
+    elif i == 2:  # Brent crude rebound
+        sp_x0, sp_y = bx1 - 38, by0 + 8
+        sp_pts = [(sp_x0, sp_y + 8), (sp_x0 + 8, sp_y + 7), (sp_x0 + 16, sp_y + 9), (sp_x0 + 24, sp_y + 3), (sp_x0 + 32, sp_y + 1)]
+        for pi in range(len(sp_pts) - 1):
+            draw.line([sp_pts[pi], sp_pts[pi+1]], fill=GREEN, width=1)
+        draw.ellipse([(sp_pts[-1][0]-1, sp_pts[-1][1]-1), (sp_pts[-1][0]+1, sp_pts[-1][1]+1)], fill=GREEN)
+
     # Caption
     f_cap = get_font(SANS_BOLD, 7)
     draw.text((bx0 + 6, by0 + 21), cap, font=f_cap, fill=INK)
@@ -528,6 +542,21 @@ def proj(lon, lat):
     px = mx0 + int((lon + 180) / 360 * mw)
     py = my0 + int((82 - lat) / 142 * mh)
     return (px, py)
+
+# Cartographic dashed graticule (latitudes and longitudes)
+# Draw subtle dotted/dashed latitude lines: 60N, 30N, 0 (Equator), 30S
+for lat_line in [60, 30, 0, -30]:
+    gy = proj(0, lat_line)[1]
+    if my0 <= gy <= my0 + mh:
+        for gx in range(mx0, mx0 + mw, 4):
+            draw.line([(gx, gy), (gx + 1, gy)], fill=(185, 208, 222), width=1)
+
+# Draw subtle dotted/dashed longitude lines: -120W, -60W, 0 (Prime Meridian), 60E, 120E
+for lon_line in [-120, -60, 0, 60, 120]:
+    gx = proj(lon_line, 0)[0]
+    if mx0 <= gx <= mx0 + mw:
+        for gy in range(my0, my0 + mh, 4):
+            draw.line([(gx, gy), (gx, gy + 1)], fill=(185, 208, 222), width=1)
 
 # Refined landmasses
 # North America
